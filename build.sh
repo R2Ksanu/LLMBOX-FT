@@ -330,6 +330,11 @@ else
 fi
 
 run_build_pipeline() {
+  echo ""
+  log_line "INFO" "Cleaning previous .exe, .zip, dist, app/improved, and Release bin/obj for a fresh build..."
+  rm -rf "dist/win-x64-standalone" "dist/release" "app/improved" "src/bin/Release" "src/obj/Release"
+  rm -f dist/*.exe dist/*.zip 2>/dev/null || true
+
   # Note: WPF xUnit test execution requires Windows Desktop runtime; on Linux we compile tests.
   if [[ "$RUN_TESTS" != "no" ]]; then
     if [[ "$HOST_OS" == "Linux" || "$HOST_OS" == "Darwin" ]]; then

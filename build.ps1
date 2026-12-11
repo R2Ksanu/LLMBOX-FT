@@ -123,6 +123,21 @@ if (-not $ServeOnly) {
 }
 
 if (-not $ServeOnly) {
+    Write-Host ""
+    Write-Host "[0/3] Cleaning previous .exe, .zip, dist, and Release outputs..." -ForegroundColor Yellow
+    Write-BuildLog -Level "INFO" -Category "clean" -Message "Deleting existing dist\win-x64-standalone, dist\release, app\improved, and Release bin/obj for a fresh build."
+    foreach ($cleanDir in @(
+        (Join-Path $RepoRoot "dist\win-x64-standalone"),
+        $ReleaseDir,
+        (Join-Path $RepoRoot "app\improved"),
+        (Join-Path $RepoRoot "src\bin\Release"),
+        (Join-Path $RepoRoot "src\obj\Release")
+    )) {
+        if (Test-Path $cleanDir) {
+            Remove-Item -Path $cleanDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     if (-not $SkipTests) {
         Write-Host ""
         Write-Host "[1/3] Running automated tests..." -ForegroundColor Yellow
