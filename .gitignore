@@ -28,10 +28,14 @@ cache/
 projects/
 backups/
 
-# Logs and temporary files
+# Logs, secrets, and temporary files
 crash.log
+log.txt
 *.log
 *.tmp
+*.dpapi
+llmodelbox_continuity.db-wal
+llmodelbox_continuity.db-shm
 
 # Python tooling caches
 __pycache__/

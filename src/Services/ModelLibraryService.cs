@@ -20,15 +20,27 @@ namespace LlmodelBox.Services
         public List<ModelItem> LoadModels()
         {
             var list = new List<ModelItem>();
+            bool loadedFromUserFile = false;
+            bool hadLegacyKeyField = false;
+
+            string? sourcePath = File.Exists(_modelsFilePath)
+                ? _modelsFilePath
+                : (string.Equals(_modelsFilePath, AppConstants.ModelsFilePath, StringComparison.OrdinalIgnoreCase) &&
+                   File.Exists(AppConstants.BundledModelsTemplatePath)
+                    ? AppConstants.BundledModelsTemplatePath
+                    : null);
+
             try
             {
-                if (File.Exists(_modelsFilePath))
+                if (!string.IsNullOrEmpty(sourcePath) && File.Exists(sourcePath))
                 {
-                    string json = File.ReadAllText(_modelsFilePath);
+                    string json = File.ReadAllText(sourcePath);
+                    hadLegacyKeyField = json.Contains("\"CustomApiKey\"", StringComparison.OrdinalIgnoreCase);
                     var loaded = JsonSerializer.Deserialize<List<ModelItem>>(json);
                     if (loaded != null && loaded.Count > 0)
                     {
                         list = loaded;
+                        loadedFromUserFile = string.Equals(sourcePath, _modelsFilePath, StringComparison.OrdinalIgnoreCase);
                     }
                 }
             }
@@ -39,6 +51,17 @@ namespace LlmodelBox.Services
                 list = GetDefaultModels();
             }
 
+            foreach (var item in list)
+            {
+                item.CustomApiKey = string.Empty;
+            }
+
+            // Auto-scrub any legacy CustomApiKey fields from an existing user models.json on disk.
+            if (loadedFromUserFile && hadLegacyKeyField)
+            {
+                SaveModels(list);
+            }
+
             return list;
         }
 
@@ -46,6 +69,11 @@ namespace LlmodelBox.Services
         {
             try
             {
+                string? dir = Path.GetDirectoryName(_modelsFilePath);
+                if (!string.IsNullOrWhiteSpace(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
                 var options = new JsonSerializerOptions { WriteIndented = true };
                 string json = JsonSerializer.Serialize(models, options);
                 LlmodelBox.Common.AtomicFile.WriteAllText(_modelsFilePath, json);

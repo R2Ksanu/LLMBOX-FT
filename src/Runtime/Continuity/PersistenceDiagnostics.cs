@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using LlmodelBox.Common;
 
 namespace LlmodelBox.Runtime.Continuity
 {
@@ -56,10 +57,12 @@ namespace LlmodelBox.Runtime.Continuity
                 string stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff");
                 string dest = Path.Combine(quarantineDir, $"{fileName}.{stamp}.bak");
                 File.Copy(sourcePath, dest, overwrite: true);
+                AppLogger.Warn("continuity-quarantine", $"Quarantined corrupt/legacy file '{sourcePath}' -> '{dest}'");
                 return dest;
             }
-            catch
+            catch (Exception ex)
             {
+                AppLogger.Error("continuity-quarantine", $"Failed to quarantine '{sourcePath}'", ex);
                 return null;
             }
         }

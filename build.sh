@@ -1,8 +1,31 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+LOG_FILE="$SCRIPT_DIR/log.txt"
+
+log_line() {
+  local level="$1"; shift
+  local line="[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [$level] [build.sh] $*"
+  printf '%s\n' "$line"
+  printf '%s\n' "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+on_build_err() {
+  local code="$1"
+  local line_no="$2"
+  local cmd="$3"
+  log_line "ERROR" "Failed at line $line_no (exit=$code): $cmd" >&2
+}
+trap 'on_build_err $? $LINENO "$BASH_COMMAND"' ERR
+
+run_logged() {
+  local cmd_str="$*"
+  log_line "INFO" "Running: $cmd_str"
+  "$@" 2>&1 | tee -a "$LOG_FILE"
+  return "${PIPESTATUS[0]}"
+}
 
 PROJECT_FILE="src/LlmodelBox.csproj"
 TEST_PROJECT="tests/LlmodelBox.Tests/LlmodelBox.Tests.csproj"
@@ -312,11 +335,11 @@ run_build_pipeline() {
     if [[ "$HOST_OS" == "Linux" || "$HOST_OS" == "Darwin" ]]; then
       echo ""
       echo "[1/3] Compiling test suite (Windows test host execution skipped on $HOST_OS)..."
-      dotnet build "$TEST_PROJECT" -c Release -p:EnableWindowsTargeting=true
+      run_logged dotnet build "$TEST_PROJECT" -c Release -p:EnableWindowsTargeting=true
     else
       echo ""
       echo "[1/3] Running automated tests..."
-      dotnet test "$TEST_PROJECT"
+      run_logged dotnet test "$TEST_PROJECT"
     fi
   fi
 
@@ -326,7 +349,7 @@ run_build_pipeline() {
   if [[ "$PACKAGE" == "standalone" ]]; then
     OUT_DIR="dist/win-x64-standalone"
     PKG_LABEL="Portable Single-File (Self-Contained win-x64)"
-    dotnet publish "$PROJECT_FILE" \
+    run_logged dotnet publish "$PROJECT_FILE" \
       -c Release \
       -r win-x64 \
       --self-contained true \
@@ -337,14 +360,14 @@ run_build_pipeline() {
   elif [[ "$PACKAGE" == "light" ]]; then
     OUT_DIR="app/improved"
     PKG_LABEL="Framework-Dependent (win-x64)"
-    dotnet publish "$PROJECT_FILE" \
+    run_logged dotnet publish "$PROJECT_FILE" \
       -c Release \
       -r win-x64 \
       --no-self-contained \
       -p:EnableWindowsTargeting=true \
       -o "$OUT_DIR"
   else
-    echo "Invalid --package '$PACKAGE'. Expected 'standalone' or 'light'." >&2
+    log_line "ERROR" "Invalid --package '$PACKAGE'. Expected 'standalone' or 'light'." >&2
     return 1
   fi
 }
@@ -352,12 +375,12 @@ run_build_pipeline() {
 # Run build with automatic requirement re-check, NuGet restore, and retry on failure
 if ! run_build_pipeline; then
   echo ""
-  echo "Initial build attempt failed. Re-checking requirements and restoring packages before retry..." >&2
+  log_line "WARN" "Initial build attempt failed. Re-checking requirements and restoring packages before retry..." >&2
   check_and_install_requirements
-  dotnet restore "$PROJECT_FILE" -r win-x64 -p:EnableWindowsTargeting=true
-  dotnet restore "$TEST_PROJECT" -r win-x64 -p:EnableWindowsTargeting=true
+  run_logged dotnet restore "$PROJECT_FILE" -r win-x64 -p:EnableWindowsTargeting=true
+  run_logged dotnet restore "$TEST_PROJECT" -r win-x64 -p:EnableWindowsTargeting=true
   echo ""
-  echo "Retrying build..."
+  log_line "INFO" "Retrying build..."
   run_build_pipeline
 fi
 
@@ -375,12 +398,13 @@ fi
 
 if [[ -n "$PY_BIN" ]]; then
   if [[ "$SERVE" == "yes" ]]; then
-    exec "$PY_BIN" "$SERVER_SCRIPT" \
+    "$PY_BIN" "$SERVER_SCRIPT" \
       --build-dir "$OUT_DIR" \
       --release-dir "$RELEASE_DIR" \
       --repo-root "$SCRIPT_DIR" \
       --package-label "$PKG_LABEL" \
-      --port "$PORT"
+      --port "$PORT" \
+      --log-file "$LOG_FILE"
   else
     "$PY_BIN" "$SERVER_SCRIPT" \
       --build-dir "$OUT_DIR" \
@@ -388,12 +412,13 @@ if [[ -n "$PY_BIN" ]]; then
       --repo-root "$SCRIPT_DIR" \
       --package-label "$PKG_LABEL" \
       --port "$PORT" \
+      --log-file "$LOG_FILE" \
       --prepare-only
   fi
 else
-  echo "Build succeeded: $OUT_DIR/LlmodelBox.exe"
+  log_line "INFO" "Build succeeded: $OUT_DIR/LlmodelBox.exe"
   if [[ "$SERVE" == "yes" ]]; then
-    echo "Error: python3 is required to run the local download website." >&2
+    log_line "ERROR" "python3 is required to run the local download website." >&2
     exit 1
   fi
 fi

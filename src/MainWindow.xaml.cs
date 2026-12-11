@@ -164,10 +164,10 @@ namespace LlmodelBox
             // dispatcher paints a frame and the animation clock ticks, THEN run the blocking work.
             // Without the yields the whole handler ran in one UI pass, so the bar snapped instead of
             // animating and the splash looked frozen.
-            await StageAsync(30, "Settings loaded", LoadSettings);
-            await StageAsync(50, "Workspaces ready", LoadProjects);
-            await StageAsync(70, "Model registry ready", LoadModels);
-            await StageAsync(85, "Providers ready", RefreshCompanyCategoriesUi);
+            await StageAsync(24, "Loading settings", LoadSettings);
+            await StageAsync(42, "Opening workspaces", LoadProjects);
+            await StageAsync(62, "Building model registry", LoadModels);
+            await StageAsync(80, "Connecting providers", RefreshCompanyCategoriesUi);
             _ = EnsureCompanyLogosAsync();
 
             // The animated splash (App.xaml.cs) is the only loading screen now; go straight to the
@@ -180,7 +180,7 @@ namespace LlmodelBox
                 new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             ChatHomeTranslate.BeginAnimation(TranslateTransform.YProperty,
                 new DoubleAnimation(18.0, 0.0, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-            StartupProgress?.Invoke(95, "Finalizing");
+            StartupProgress?.Invoke(94, "Preparing workspace");
             RefreshLiveData();
             StartupCompleted?.Invoke();
         }

@@ -4,178 +4,435 @@
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False"
-        Width="760" Height="430">
+        Width="780" Height="446">
     <Window.Resources>
         <Storyboard x:Key="IntroStoryboard">
-            <!-- Left art fades in -->
-            <DoubleAnimation Storyboard.TargetName="LeftPanel" Storyboard.TargetProperty="Opacity"
-                             From="0" To="1" Duration="0:0:0.6"/>
-
-            <!-- Mark pops in -->
-            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX"
-                             From="0.55" To="1" Duration="0:0:0.6">
-                <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction>
-            </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY"
-                             From="0.55" To="1" Duration="0:0:0.6">
-                <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction>
-            </DoubleAnimation>
-
-            <!-- Gentle continuous pulse on the mark -->
-            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX"
-                             From="1" To="1.05" BeginTime="0:0:0.6" Duration="0:0:1.4"
-                             AutoReverse="True" RepeatBehavior="Forever"/>
-            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY"
-                             From="1" To="1.05" BeginTime="0:0:0.6" Duration="0:0:1.4"
-                             AutoReverse="True" RepeatBehavior="Forever"/>
-
-            <!-- Slow rotating glow ring behind the mark -->
-            <DoubleAnimation Storyboard.TargetName="RingRotate" Storyboard.TargetProperty="Angle"
-                             From="0" To="360" Duration="0:0:9" RepeatBehavior="Forever"/>
-
-            <!-- Inner diamond glyph slow counter-rotation -->
-            <DoubleAnimation Storyboard.TargetName="GlyphRotate" Storyboard.TargetProperty="Angle"
-                             From="0" To="-360" Duration="0:0:14" RepeatBehavior="Forever"/>
-
-            <!-- Right panel content slides up + fades -->
-            <DoubleAnimation Storyboard.TargetName="RightPanel" Storyboard.TargetProperty="Opacity"
-                             From="0" To="1" BeginTime="0:0:0.2" Duration="0:0:0.5"/>
-            <DoubleAnimation Storyboard.TargetName="RightTranslate" Storyboard.TargetProperty="Y"
-                             From="14" To="0" BeginTime="0:0:0.2" Duration="0:0:0.5">
+            <!-- Window entrance scale + reveal -->
+            <DoubleAnimation Storyboard.TargetName="WindowShell" Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.32">
                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="WindowScale" Storyboard.TargetProperty="ScaleX"
+                             From="0.96" To="1" Duration="0:0:0.38">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="WindowScale" Storyboard.TargetProperty="ScaleY"
+                             From="0.96" To="1" Duration="0:0:0.38">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Hero ambient aurora drift -->
+            <DoubleAnimation Storyboard.TargetName="AuroraA" Storyboard.TargetProperty="Opacity"
+                             From="0.32" To="0.58" Duration="0:0:3.2" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="AuroraBTranslate" Storyboard.TargetProperty="Y"
+                             From="-10" To="12" Duration="0:0:4.4" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Isometric glass planes gentle levitation -->
+            <DoubleAnimation Storyboard.TargetName="PlateTopTranslate" Storyboard.TargetProperty="Y"
+                             From="0" To="-6" Duration="0:0:2.6" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="PlateBotTranslate" Storyboard.TargetProperty="Y"
+                             From="0" To="5" Duration="0:0:2.9" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Orbital rings -->
+            <DoubleAnimation Storyboard.TargetName="OuterRingRotate" Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:18" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="InnerRingRotate" Storyboard.TargetProperty="Angle"
+                             From="360" To="0" Duration="0:0:11" RepeatBehavior="Forever"/>
+
+            <!-- Floating orbital cubes -->
+            <DoubleAnimation Storyboard.TargetName="Node1Translate" Storyboard.TargetProperty="Y"
+                             From="-5" To="6" Duration="0:0:2.2" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="Node2Translate" Storyboard.TargetProperty="Y"
+                             From="6" To="-5" Duration="0:0:2.7" AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Emblem entrance + gentle breathing -->
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX"
+                             From="0.72" To="1" Duration="0:0:0.46">
+                <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY"
+                             From="0.72" To="1" Duration="0:0:0.46">
+                <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX"
+                             From="1" To="1.035" BeginTime="0:0:0.46" Duration="0:0:2.0"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY"
+                             From="1" To="1.035" BeginTime="0:0:0.46" Duration="0:0:2.0"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Status live badge dot breathe -->
+            <DoubleAnimation Storyboard.TargetName="HeroStatusDot" Storyboard.TargetProperty="Opacity"
+                             From="0.45" To="1.0" Duration="0:0:1.1" AutoReverse="True" RepeatBehavior="Forever"/>
+
+            <!-- Header + Footer staggered reveal -->
+            <DoubleAnimation Storyboard.TargetName="BrandHeader" Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" BeginTime="0:0:0.08" Duration="0:0:0.35"/>
+            <DoubleAnimation Storyboard.TargetName="BrandTranslate" Storyboard.TargetProperty="Y"
+                             From="10" To="0" BeginTime="0:0:0.08" Duration="0:0:0.38">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Staggered step rows -->
+            <DoubleAnimation Storyboard.TargetName="StepRow0" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.12" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow0Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.12" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="StepRow1" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.16" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow1Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.16" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="StepRow2" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.20" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow2Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.20" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="StepRow3" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.24" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow3Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.24" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="StepRow4" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.28" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow4Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.28" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="StepRow5" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.32" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetName="StepRow5Translate" Storyboard.TargetProperty="Y" From="8" To="0" BeginTime="0:0:0.32" Duration="0:0:0.30">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Continuous progress shimmer sweep -->
+            <DoubleAnimation Storyboard.TargetName="ShimmerTranslate" Storyboard.TargetProperty="X"
+                             From="-120" To="420" Duration="0:0:1.6" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
             </DoubleAnimation>
         </Storyboard>
     </Window.Resources>
 
-    <Border CornerRadius="18" Background="#08080a" BorderBrush="#1f1f24" BorderThickness="1" ClipToBounds="True">
-        <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="48" ShadowDepth="0" Opacity="0.75"/>
-        </Border.Effect>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+    <!-- Outer padding gives room for crisp shadow without clipping -->
+    <Grid Margin="18">
+        <Border x:Name="WindowShell" CornerRadius="20" ClipToBounds="True" Opacity="0" RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="WindowScale" ScaleX="0.96" ScaleY="0.96"/>
+                    <TranslateTransform x:Name="WindowTranslate" Y="0"/>
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0b101b" Offset="0"/>
+                    <GradientStop Color="#0a0e17" Offset="0.45"/>
+                    <GradientStop Color="#090c12" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="6" Opacity="0.72"/>
+            </Border.Effect>
 
-            <!-- LEFT: abstract AI artwork panel -->
-            <Border x:Name="LeftPanel" Grid.Column="0" Opacity="0">
-                <Grid>
-                    <!-- Base layer: dark gradient (always present, vector fallback) -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="324"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: Borderless Volumetric AI Isometric Hero Stage -->
+                <Grid Grid.Column="0" ClipToBounds="True">
                     <Grid.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#0b1220" Offset="0"/>
-                            <GradientStop Color="#0a0e1a" Offset="0.5"/>
-                            <GradientStop Color="#08080a" Offset="1"/>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#0d1526" Offset="0"/>
+                            <GradientStop Color="#0b1120" Offset="0.7"/>
+                            <GradientStop Color="#000a0e17" Offset="1"/>
                         </LinearGradientBrush>
                     </Grid.Background>
 
-                    <!-- Optional real artwork overlay. Source is assigned in code-behind with a
-                         try/catch so a missing asset silently falls back to this vector layer.
-                         Drop the real art at: src/Assets/llmodelbox-splash-art.png -->
-                    <Image x:Name="ArtImage" Stretch="UniformToFill" Opacity="0"/>
+                    <!-- Soft ambient radial blooms -->
+                    <Ellipse x:Name="AuroraA" Width="290" Height="290" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="-20,-30,0,0">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#553b82f6" Offset="0"/>
+                                <GradientStop Color="#2238bdf8" Offset="0.45"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
 
-                    <!-- Vector AI motif: rotating gradient ring + app mark -->
-                    <Grid Width="150" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border x:Name="RingBorder" Width="140" Height="140" CornerRadius="70"
-                                BorderThickness="2" RenderTransformOrigin="0.5,0.5">
-                            <Border.RenderTransform><RotateTransform x:Name="RingRotate"/></Border.RenderTransform>
-                            <Border.BorderBrush>
+                    <Ellipse Width="220" Height="220" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-40,0,0,-50" Opacity="0.42">
+                        <Ellipse.RenderTransform><TranslateTransform x:Name="AuroraBTranslate"/></Ellipse.RenderTransform>
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#446366f1" Offset="0"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+
+                    <!-- Clean isometric glass layers + orbital vectors (no checkerboard image artifacts) -->
+                    <Canvas Width="260" Height="260" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-16,0,0">
+                        <!-- Bottom glass plane -->
+                        <Border Width="116" Height="116" CornerRadius="22" Canvas.Left="72" Canvas.Top="98"
+                                RenderTransformOrigin="0.5,0.5" Opacity="0.55">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1d2c4a" Offset="0"/>
+                                    <GradientStop Color="#0f182c" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <RotateTransform Angle="45"/>
+                                    <ScaleTransform ScaleX="1.08" ScaleY="0.54"/>
+                                    <TranslateTransform x:Name="PlateBotTranslate"/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                        </Border>
+
+                        <!-- Top glass plane -->
+                        <Border Width="116" Height="116" CornerRadius="22" Canvas.Left="72" Canvas.Top="44"
+                                RenderTransformOrigin="0.5,0.5" Opacity="0.65">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#383b82f6" Offset="0"/>
+                                    <GradientStop Color="#1a60a5fa" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <RotateTransform Angle="45"/>
+                                    <ScaleTransform ScaleX="1.08" ScaleY="0.54"/>
+                                    <TranslateTransform x:Name="PlateTopTranslate"/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                        </Border>
+
+                        <!-- Outer rotating halo ring -->
+                        <Ellipse Width="196" Height="196" Canvas.Left="32" Canvas.Top="32"
+                                 StrokeThickness="1.5" StrokeDashArray="4 6" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><RotateTransform x:Name="OuterRingRotate"/></Ellipse.RenderTransform>
+                            <Ellipse.Stroke>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                     <GradientStop Color="#003b82f6" Offset="0"/>
-                                    <GradientStop Color="#3b82f6" Offset="0.5"/>
-                                    <GradientStop Color="#60a5fa" Offset="0.75"/>
+                                    <GradientStop Color="#6660a5fa" Offset="0.5"/>
+                                    <GradientStop Color="#0038bdf8" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Ellipse.Stroke>
+                        </Ellipse>
+
+                        <!-- Inner rotating gradient ring -->
+                        <Border Width="138" Height="138" CornerRadius="69" Canvas.Left="61" Canvas.Top="61"
+                                BorderThickness="2" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform><RotateTransform x:Name="InnerRingRotate"/></Border.RenderTransform>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0038bdf8" Offset="0"/>
+                                    <GradientStop Color="#cc38bdf8" Offset="0.45"/>
+                                    <GradientStop Color="#66818cf8" Offset="0.75"/>
                                     <GradientStop Color="#003b82f6" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                         </Border>
 
-                        <Border x:Name="MarkBorder" Width="88" Height="88" CornerRadius="24"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <!-- Floating accent satellite nodes -->
+                        <Border Width="14" Height="14" CornerRadius="4" Canvas.Left="36" Canvas.Top="70" Opacity="0.72">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#60a5fa" Offset="0"/>
+                                    <GradientStop Color="#2563eb" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.RenderTransform><TranslateTransform x:Name="Node1Translate"/></Border.RenderTransform>
+                        </Border>
+                        <Border Width="10" Height="10" CornerRadius="3" Canvas.Left="208" Canvas.Top="168" Opacity="0.68">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#38bdf8" Offset="0"/>
+                                    <GradientStop Color="#6366f1" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.RenderTransform><TranslateTransform x:Name="Node2Translate"/></Border.RenderTransform>
+                        </Border>
+
+                        <!-- Centerpiece LlmodelBox Squircle Core -->
+                        <Border Canvas.Left="86" Canvas.Top="86" Width="88" Height="88" CornerRadius="24"
+                                RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><ScaleTransform x:Name="MarkScale"/></Border.RenderTransform>
                             <Border.Effect>
-                                <DropShadowEffect Color="#3b82f6" BlurRadius="30" ShadowDepth="0" Opacity="0.65"/>
+                                <DropShadowEffect Color="#2563eb" BlurRadius="28" ShadowDepth="0" Opacity="0.65"/>
                             </Border.Effect>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                     <GradientStop Color="#3b82f6" Offset="0"/>
-                                    <GradientStop Color="#60a5fa" Offset="1"/>
+                                    <GradientStop Color="#2563eb" Offset="0.55"/>
+                                    <GradientStop Color="#0284c7" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
-                            <Path Data="M 14,0 L 28,14 L 14,28 L 0,14 Z" Fill="#ffffff"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  RenderTransformOrigin="0.5,0.5">
-                                <Path.RenderTransform><RotateTransform x:Name="GlyphRotate"/></Path.RenderTransform>
-                            </Path>
+                            <Grid>
+                                <!-- Inner crisp diamond cube motif -->
+                                <Path Data="M 16,2 L 30,10 L 30,22 L 16,30 L 2,22 L 2,10 Z"
+                                      Fill="#22ffffff" Stroke="#e0f2fe" StrokeThickness="1.6"
+                                      Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Path Data="M 16,2 L 16,16 M 16,16 L 30,10 M 16,16 L 2,10 M 16,16 L 16,30"
+                                      Stroke="#ffffff" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
-                    </Grid>
+                    </Canvas>
 
-                    <!-- Thin accent divider on the right edge of the art panel -->
-                    <Border Width="1" HorizontalAlignment="Right" Background="#161620"/>
-                </Grid>
-            </Border>
-
-            <!-- RIGHT: brand + real startup progress -->
-            <Grid x:Name="RightPanel" Grid.Column="1" Opacity="0" Margin="34,32,34,30">
-                <Grid.RenderTransform><TranslateTransform x:Name="RightTranslate"/></Grid.RenderTransform>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <!-- Brand mark -->
-                <StackPanel Grid.Row="0">
-                    <TextBlock Text="LlmodelBox" FontSize="30" FontWeight="SemiBold" Foreground="#fafafa"/>
-                    <TextBlock Text="Unified AI model workspace" FontSize="13" Foreground="#71717a" Margin="0,4,0,0"/>
-                </StackPanel>
-
-                <!-- Startup step rows -->
-                <StackPanel x:Name="StepPanel" Grid.Row="1" VerticalAlignment="Center" Margin="0,18,0,0">
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot0" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText0" Text="Initializing shell" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot1" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText1" Text="Loading settings" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot2" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText2" Text="Opening workspaces" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot3" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText3" Text="Building model registry" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot4" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText4" Text="Connecting providers" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
-                        <Ellipse x:Name="StepDot5" Width="8" Height="8" Fill="#2a2a32" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="StepText5" Text="Preparing workspace" Foreground="#52525b" FontSize="13" Margin="12,0,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Progress bar + status -->
-                <StackPanel Grid.Row="2">
-                    <Grid Margin="0,0,0,10">
-                        <TextBlock x:Name="StatusText" Text="Starting up" Foreground="#a1a1aa" FontSize="12" HorizontalAlignment="Left"/>
-                        <TextBlock x:Name="PercentText" Text="0%" Foreground="#71717a" FontSize="12" HorizontalAlignment="Right"/>
-                    </Grid>
-                    <Border x:Name="ProgressTrack" Height="4" CornerRadius="2" Background="#17171b"
-                            HorizontalAlignment="Stretch" ClipToBounds="True">
-                        <Border x:Name="ProgressFill" Width="0" HorizontalAlignment="Left" CornerRadius="2">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#3b82f6" Offset="0"/>
-                                    <GradientStop Color="#60a5fa" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                    <!-- Bottom subtle workspace pill (borderless tonal surface) -->
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26"
+                            Padding="12,5" CornerRadius="99" Background="#14ffffff">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="HeroStatusDot" Width="6" Height="6" Fill="#38bdf8" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="MULTI-PROVIDER AI IDE" FontSize="10" FontWeight="SemiBold" Foreground="#cbd5e1"/>
+                        </StackPanel>
                     </Border>
-                </StackPanel>
+                </Grid>
+
+                <!-- RIGHT: Brand + Animated Startup Choreography + Smooth Progress -->
+                <Grid Grid.Column="1" Margin="26,32,34,28">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Brand header -->
+                    <StackPanel x:Name="BrandHeader" Grid.Row="0" Opacity="0">
+                        <StackPanel.RenderTransform><TranslateTransform x:Name="BrandTranslate"/></StackPanel.RenderTransform>
+                        <TextBlock Text="LlmodelBox" FontSize="28" FontWeight="SemiBold" Foreground="#f8fafc"/>
+                        <TextBlock Text="Unified AI model workspace" FontSize="12.5" Foreground="#7c8aa5" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <!-- Startup checklist rows with tonal active backdrop + pulse/checkmark indicators -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,14,0,10">
+                        <Border x:Name="StepRow0" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow0Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse0" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale0" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot0" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck0" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText0" Grid.Column="1" Text="Initializing shell" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="StepRow1" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow1Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse1" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale1" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot1" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck1" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText1" Grid.Column="1" Text="Loading settings" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="StepRow2" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow2Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse2" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale2" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot2" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck2" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText2" Grid.Column="1" Text="Opening workspaces" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="StepRow3" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow3Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse3" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale3" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot3" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck3" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText3" Grid.Column="1" Text="Building model registry" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="StepRow4" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow4Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse4" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale4" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot4" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck4" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText4" Grid.Column="1" Text="Connecting providers" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="StepRow5" Opacity="0" CornerRadius="8" Padding="10,6" Margin="0,2" Background="#003b82f6">
+                            <Border.RenderTransform><TranslateTransform x:Name="StepRow5Translate"/></Border.RenderTransform>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StepPulse5" Width="14" Height="14" Fill="#3b82f6" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="StepPulseScale5" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse x:Name="StepDot5" Width="7" Height="7" Fill="#283247" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="StepCheck5" Data="M 1,4.5 L 3.8,7.5 L 9,1.5" Stroke="#22c55e" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="9" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="StepText5" Grid.Column="1" Text="Preparing workspace" Foreground="#64748b" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ScaleX-driven smooth progress bar (always reaches exact 100% of track width) -->
+                    <StackPanel Grid.Row="2">
+                        <Grid Margin="0,0,0,9">
+                            <TextBlock x:Name="StatusText" Text="Initializing shell" Foreground="#94a3b8" FontSize="12" HorizontalAlignment="Left"/>
+                            <TextBlock x:Name="PercentText" Text="0%" Foreground="#cbd5e1" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Border x:Name="ProgressTrack" Height="5" CornerRadius="2.5" Background="#161c28"
+                                HorizontalAlignment="Stretch" ClipToBounds="True">
+                            <Border x:Name="ProgressFill" HorizontalAlignment="Stretch" CornerRadius="2.5"
+                                    ClipToBounds="True" RenderTransformOrigin="0,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="ProgressScale" ScaleX="0" ScaleY="1"/>
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#2563eb" Offset="0"/>
+                                        <GradientStop Color="#3b82f6" Offset="0.5"/>
+                                        <GradientStop Color="#38bdf8" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <!-- Traveling highlight sheen strictly clipped inside filled portion -->
+                                <Border Width="110" HorizontalAlignment="Left" CornerRadius="2.5" IsHitTestVisible="False">
+                                    <Border.RenderTransform><TranslateTransform x:Name="ShimmerTranslate" X="-120"/></Border.RenderTransform>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#00ffffff" Offset="0"/>
+                                            <GradientStop Color="#55ffffff" Offset="0.5"/>
+                                            <GradientStop Color="#00ffffff" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </Grid>
-        </Grid>
-    </Border>
+        </Border>
+    </Grid>
 </Window>

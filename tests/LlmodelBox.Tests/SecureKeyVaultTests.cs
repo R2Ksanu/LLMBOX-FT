@@ -135,5 +135,60 @@ namespace LlmodelBox.Tests
                 try { Directory.Delete(root, recursive: true); } catch { }
             }
         }
+
+        [Fact]
+        public void SaveModels_NeverWritesCustomApiKeyToDisk_AndScrubsLegacyModelsJson()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "LlmodelBox_ModelsSecretTest_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            string modelsPath = Path.Combine(tempDir, "models.json");
+
+            try
+            {
+                var svc = new ModelLibraryService(modelsPath);
+                var all = new System.Collections.Generic.List<ModelItem>();
+                var filtered = new System.Collections.Generic.List<ModelItem>();
+                var provider = new CustomProviderItem
+                {
+                    Id = "openrouter-custom",
+                    Name = "OpenRouter",
+                    Model = "anthropic/claude-3.5-sonnet",
+                    BaseUrl = "https://openrouter.ai/api/v1/chat/completions",
+                    ApiKey = "sk-or-v1-should-never-touch-models-json"
+                };
+
+                svc.RegisterCustomProviderModel(provider, all, filtered);
+                Assert.True(svc.SaveModels(all));
+
+                string savedJson = File.ReadAllText(modelsPath);
+                Assert.DoesNotContain("CustomApiKey", savedJson);
+                Assert.DoesNotContain("sk-or-v1-should-never-touch-models-json", savedJson);
+
+                // Simulate legacy models.json that contained CustomApiKey before upgrade -> LoadModels scrubs it
+                string legacyWithKey = "[{\"Id\":\"m1\",\"Name\":\"M1\",\"Provider\":\"OpenRouter\",\"IsCustom\":true,\"CustomApiKey\":\"sk-or-v1-legacy-leak\"}]";
+                File.WriteAllText(modelsPath, legacyWithKey);
+
+                var reloaded = svc.LoadModels();
+                Assert.Single(reloaded);
+                Assert.Equal(string.Empty, reloaded[0].CustomApiKey);
+                string scrubbedJson = File.ReadAllText(modelsPath);
+                Assert.DoesNotContain("CustomApiKey", scrubbedJson);
+                Assert.DoesNotContain("sk-or-v1-legacy-leak", scrubbedJson);
+            }
+            finally
+            {
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+            }
+        }
+
+        [Fact]
+        public void AppConstants_ConfigAndSecretPaths_PointToUserAppDataNeverRepoSrc()
+        {
+            string expectedUserRoot = Common.AppConstants.PersistentUserRoot;
+            Assert.StartsWith(expectedUserRoot, Common.AppConstants.SecretVaultFilePath, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(expectedUserRoot, Common.AppConstants.SettingsFilePath, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(expectedUserRoot, Common.AppConstants.ModelsFilePath, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(Path.DirectorySeparatorChar + "src" + Path.DirectorySeparatorChar, Common.AppConstants.SecretVaultFilePath, StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

@@ -25,8 +25,49 @@ $ProjectFile = Join-Path $RepoRoot "src\LlmodelBox.csproj"
 $TestProject = Join-Path $RepoRoot "tests\LlmodelBox.Tests\LlmodelBox.Tests.csproj"
 $ServerScript = Join-Path $RepoRoot "tools\local-download-server.py"
 $ReleaseDir = Join-Path $RepoRoot "dist\release"
+$LogFile = Join-Path $RepoRoot "log.txt"
+
+function Write-BuildLog {
+    param(
+        [string]$Level = "INFO",
+        [string]$Category = "build",
+        [string]$Message
+    )
+    $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+    $line = "[$ts] [$Level] [$Category] $Message"
+    try {
+        Add-Content -Path $LogFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
+    } catch {}
+}
+
+function Invoke-LoggedDotnet {
+    param([string[]]$DotnetArgs, [string]$Category)
+    Write-BuildLog -Level "INFO" -Category $Category -Message ("Running: dotnet " + ($DotnetArgs -join " "))
+    & dotnet @DotnetArgs 2>&1 | ForEach-Object {
+        $text = $_.ToString()
+        Write-Host $text
+        Write-BuildLog -Level "TRACE" -Category $Category -Message $text
+    }
+    $code = $LASTEXITCODE
+    if ($code -ne 0) {
+        Write-BuildLog -Level "ERROR" -Category $Category -Message "dotnet exited with code $code"
+        exit $code
+    }
+}
+
+trap {
+    $errMsg = $_.Exception.Message
+    $lineNo = $_.InvocationInfo.ScriptLineNumber
+    $stack = $_.ScriptStackTrace
+    Write-BuildLog -Level "ERROR" -Category "ps-trap" -Message "Unhandled error at line ${lineNo}: $errMsg`n$stack"
+    Write-Host "[ERROR] Line ${lineNo}: $errMsg" -ForegroundColor Red
+    exit 1
+}
+
+Write-BuildLog -Level "INFO" -Category "build" -Message "Started build.ps1 (Mode='$Mode', Package='$Package', Serve=$Serve, NoServe=$NoServe, ServeOnly=$ServeOnly, Port=$Port, SkipTests=$SkipTests)"
 
 if (-not $ServeOnly -and -not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+    Write-BuildLog -Level "ERROR" -Category "build" -Message "dotnet SDK 8.0+ was not found on PATH."
     Write-Error "dotnet SDK 8.0+ was not found on PATH."
     exit 1
 }
@@ -85,8 +126,7 @@ if (-not $ServeOnly) {
     if (-not $SkipTests) {
         Write-Host ""
         Write-Host "[1/3] Running automated tests..." -ForegroundColor Yellow
-        & dotnet test $TestProject
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Invoke-LoggedDotnet -Category "test" -DotnetArgs @("test", $TestProject)
     }
 
     Write-Host ""
@@ -95,25 +135,28 @@ if (-not $ServeOnly) {
     if ($Package -eq "standalone") {
         $OutDir = Join-Path $RepoRoot "dist\win-x64-standalone"
         $PkgLabel = "Portable Single-File (Self-Contained win-x64)"
-        & dotnet publish $ProjectFile `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            -p:PublishSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableWindowsTargeting=true `
-            -o $OutDir
+        Invoke-LoggedDotnet -Category "publish" -DotnetArgs @(
+            "publish", $ProjectFile,
+            "-c", "Release",
+            "-r", "win-x64",
+            "--self-contained", "true",
+            "-p:PublishSingleFile=true",
+            "-p:IncludeNativeLibrariesForSelfExtract=true",
+            "-p:EnableWindowsTargeting=true",
+            "-o", $OutDir
+        )
     } else {
         $OutDir = Join-Path $RepoRoot "app\improved"
         $PkgLabel = "Framework-Dependent (win-x64)"
-        & dotnet publish $ProjectFile `
-            -c Release `
-            -r win-x64 `
-            --no-self-contained `
-            -p:EnableWindowsTargeting=true `
-            -o $OutDir
+        Invoke-LoggedDotnet -Category "publish" -DotnetArgs @(
+            "publish", $ProjectFile,
+            "-c", "Release",
+            "-r", "win-x64",
+            "--no-self-contained",
+            "-p:EnableWindowsTargeting=true",
+            "-o", $OutDir
+        )
     }
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 New-Item -ItemType Directory -Force -Path $ReleaseDir | Out-Null
@@ -144,13 +187,16 @@ if (-not $ServeOnly) {
             "--release-dir", $ReleaseDir,
             "--repo-root", $RepoRoot,
             "--package-label", $PkgLabel,
-            "--port", "$Port"
+            "--port", "$Port",
+            "--log-file", $LogFile
         )
         if (-not $shouldServe) {
             $pyArgs += "--prepare-only"
         }
         & $pyExe @pyArgs
-        exit $LASTEXITCODE
+        $code = $LASTEXITCODE
+        Write-BuildLog -Level "INFO" -Category "stage" -Message "local-download-server.py exited with code $code"
+        exit $code
     }
 
     # Fallback without Python: stage zip + checksums + metadata in pure PowerShell
@@ -221,7 +267,7 @@ if (-not $ServeOnly) {
         $pyExe = $PythonCmd[0]
         $pyArgs = @()
         if ($PythonCmd.Count -gt 1) { $pyArgs += $PythonCmd[1] }
-        $pyArgs += @($ServerScript, "--release-dir", $ReleaseDir, "--port", "$Port", "--serve-only")
+        $pyArgs += @($ServerScript, "--release-dir", $ReleaseDir, "--repo-root", $RepoRoot, "--port", "$Port", "--log-file", $LogFile, "--serve-only")
         & $pyExe @pyArgs
         exit $LASTEXITCODE
     }

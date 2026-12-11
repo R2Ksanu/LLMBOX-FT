@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using LlmodelBox.Common;
 
 namespace LlmodelBox
 {
@@ -11,6 +13,8 @@ namespace LlmodelBox
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            string ver = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "unknown";
+            AppLogger.Info("startup", $"LlmodelBox starting (version={ver}, baseDir={AppContext.BaseDirectory}, dataDir={AppConstants.DataDirectory})");
 
             AppDomain.CurrentDomain.UnhandledException += (s, args) =>
             {
@@ -31,6 +35,12 @@ namespace LlmodelBox
             ShowSplashThenMain();
         }
 
+        protected override void OnExit(ExitEventArgs e)
+        {
+            AppLogger.Info("shutdown", $"LlmodelBox exiting (exitCode={e.ApplicationExitCode})");
+            base.OnExit(e);
+        }
+
         // Shows the split-screen splash and drives it from the real startup load, then hands off to
         // the main window. Guarded by a minimum show time and a maximum timeout so it can never hang.
         private void ShowSplashThenMain()
@@ -39,11 +49,10 @@ namespace LlmodelBox
             splash.Topmost = true;
             splash.Show();
 
-            splash.SetProgress(5, "Starting up");
-            splash.SetProgress(15, "Preparing workspace");
+            splash.SetProgress(8, "Initializing shell");
 
             var startedAt = DateTime.UtcNow;
-            const double MinShowMs = 900.0;
+            const double MinShowMs = 1150.0;
             const double MaxTimeoutMs = 12000.0;
 
             var main = new MainWindow();
@@ -60,7 +69,6 @@ namespace LlmodelBox
 
                 void Finish()
                 {
-                    splash.SetProgress(100, "Ready");
                     splash.FadeOutAndClose(() =>
                     {
                         MainWindow = main;
@@ -110,6 +118,7 @@ namespace LlmodelBox
 
         private static void LogCrash(string source, Exception? ex)
         {
+            AppLogger.Error(source, ex?.Message ?? "Unhandled exception without Exception instance", ex);
             try
             {
                 string msg = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{source}] {ex?.GetType()}: {ex?.Message}\r\n{ex?.StackTrace}\r\n";

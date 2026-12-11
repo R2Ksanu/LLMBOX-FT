@@ -8,9 +8,11 @@ namespace LlmodelBox.Common
         public static readonly string PersistentUserRoot = ResolvePersistentUserRoot();
         public static readonly string DataDirectory = ResolveDataDirectory();
         public static readonly string ProjectsFilePath = Path.Combine(DataDirectory, "projects.json");
-        public static readonly string ModelsFilePath = Path.Combine(DataDirectory, "models.json");
-        public static readonly string SettingsFilePath = Path.Combine(DataDirectory, "settings.json");
-        public static readonly string SecretVaultFilePath = ResolveSecretVaultPath();
+        public static readonly string UserConfigDirectory = ResolveUserConfigDirectory();
+        public static readonly string ModelsFilePath = Path.Combine(UserConfigDirectory, "models.json");
+        public static readonly string SettingsFilePath = Path.Combine(UserConfigDirectory, "settings.json");
+        public static readonly string SecretVaultFilePath = Path.Combine(UserConfigDirectory, "secrets.dpapi");
+        public static readonly string BundledModelsTemplatePath = ResolveBundledModelsTemplatePath();
         public static readonly string CacheDir = Path.Combine(DataDirectory, "cache", "logos");
         public static readonly string DefaultProjectsDir = Path.Combine(DataDirectory, "projects");
         public static readonly string ChatHistoryDir = Path.Combine(DataDirectory, "chat");
@@ -23,6 +25,33 @@ namespace LlmodelBox.Common
                 localAppData = AppContext.BaseDirectory;
             }
             return Path.Combine(localAppData, "LlmodelBox");
+        }
+
+        private static string ResolveUserConfigDirectory()
+        {
+            string? configured = Environment.GetEnvironmentVariable("LLMODELBOX_DATA_DIR");
+            if (!string.IsNullOrWhiteSpace(configured))
+                return Path.GetFullPath(configured);
+
+            // Always keep API keys, settings.json, and user-modified models.json in the
+            // user's LocalAppData profile — never inside the project/src repository folder.
+            MigrateLegacyInstallDataIfNeeded(AppContext.BaseDirectory, PersistentUserRoot);
+            return PersistentUserRoot;
+        }
+
+        private static string ResolveBundledModelsTemplatePath()
+        {
+            string besideExe = Path.Combine(AppContext.BaseDirectory, "models.json");
+            if (File.Exists(besideExe))
+                return besideExe;
+
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                string candidate = Path.Combine(dir.FullName, "models.json");
+                if (File.Exists(candidate))
+                    return candidate;
+            }
+            return besideExe;
         }
 
         private static string ResolveDataDirectory()
@@ -47,16 +76,6 @@ namespace LlmodelBox.Common
             // so deleting or updating LlmodelBox.exe never wipes user configuration or API keys.
             MigrateLegacyInstallDataIfNeeded(AppContext.BaseDirectory, PersistentUserRoot);
             return PersistentUserRoot;
-        }
-
-        private static string ResolveSecretVaultPath()
-        {
-            string? configured = Environment.GetEnvironmentVariable("LLMODELBOX_DATA_DIR");
-            if (!string.IsNullOrWhiteSpace(configured))
-            {
-                return Path.Combine(Path.GetFullPath(configured), "secrets.dpapi");
-            }
-            return Path.Combine(PersistentUserRoot, "secrets.dpapi");
         }
 
         private static void MigrateLegacyInstallDataIfNeeded(string legacyBaseDir, string targetRoot)

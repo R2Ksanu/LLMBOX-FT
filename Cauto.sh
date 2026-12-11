@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -309,6 +309,27 @@ RELEASE_DIR="$WORK_DIR/release"
 STATE_FILE="$WORK_DIR/last_commit.txt"
 ATTEMPT_FILE="$WORK_DIR/last_attempted.txt"
 SERVER_COPY="$WORK_DIR/local-download-server.py"
+LOG_FILE="$WORK_DIR/log.txt"
+WORKSPACE_LOG_FILE="$SCRIPT_DIR/log.txt"
+
+rm -f "$ATTEMPT_FILE"
+
+log_cauto() {
+  local line="[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [cauto] $*"
+  echo "$line"
+  echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+  if [[ -w "$SCRIPT_DIR" ]]; then
+    echo "$line" >> "$WORKSPACE_LOG_FILE" 2>/dev/null || true
+  fi
+}
+
+on_cauto_err() {
+  local code="$1"
+  local line_no="$2"
+  local cmd="$3"
+  log_cauto "ERROR line=$line_no exit=$code cmd=$cmd" >&2
+}
+trap 'on_cauto_err $? $LINENO "$BASH_COMMAND"' ERR
 
 if [[ -f "$SCRIPT_DIR/tools/local-download-server.py" ]]; then
   cp "$SCRIPT_DIR/tools/local-download-server.py" "$SERVER_COPY"
@@ -319,32 +340,33 @@ start_server_if_needed() {
     return 0
   fi
   if [[ -n "${CODESPACE_NAME:-}" && "$(id -u)" -eq 0 ]]; then
-    echo "[cauto] Warning: running as root inside GitHub Codespaces (CODESPACE_NAME=$CODESPACE_NAME)."
-    echo "[cauto] Run Cauto.sh as your normal codespace user (without 'sudo su') so VS Code port forwarding stays attached cleanly."
+    log_cauto "Warning: running as root inside GitHub Codespaces (CODESPACE_NAME=$CODESPACE_NAME)."
+    log_cauto "Run Cauto.sh as your normal codespace user (without 'sudo su') so VS Code port forwarding stays attached cleanly."
   fi
 
   if [[ ! -f "$RELEASE_DIR/LlmodelBox.exe" || ! -f "$SERVER_COPY" ]]; then
     return 0
   fi
-  echo "[cauto] Starting persistent local download server on port $PORT..."
+  log_cauto "Starting persistent local download server on port $PORT..."
   "$PY_BIN" "$SERVER_COPY" \
     --release-dir "$RELEASE_DIR" \
     --port "$PORT" \
+    --log-file "$LOG_FILE" \
     --serve-only &
   SERVER_PID=$!
 
   sleep 1
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
-    echo "[cauto] Error: local download server failed to start on port $PORT (port may already be in use)." >&2
+    log_cauto "Error: local download server failed to start on port $PORT (port may already be in use)." >&2
     SERVER_PID=""
     return 1
   fi
 
   if command -v curl >/dev/null 2>&1; then
     if curl -fsS --max-time 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
-      echo "[cauto] Verified local portal health: http://127.0.0.1:$PORT/health"
+      log_cauto "Verified local portal health: http://127.0.0.1:$PORT/health"
     else
-      echo "[cauto] Warning: server PID $SERVER_PID is running, but http://127.0.0.1:$PORT/health did not respond yet." >&2
+      log_cauto "Warning: server PID $SERVER_PID is running, but http://127.0.0.1:$PORT/health did not respond yet." >&2
     fi
   fi
 
@@ -357,27 +379,27 @@ get_remote_sha() {
   git ls-remote "$REPO_URL" "refs/heads/$BRANCH" 2>/dev/null | awk 'NR==1 {print $1}'
 }
 
-log_cauto() {
-  echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [cauto] $*"
-}
-
 run_clean_build() {
   local target_sha="$1"
   local short_sha="${target_sha:0:7}"
+  local prev_sha="none"
+  [[ -f "$STATE_FILE" ]] && prev_sha="$(cat "$STATE_FILE" 2>/dev/null || echo none)"
 
   echo ""
   echo "=========================================="
-  log_cauto "Clean Re-Clone & Build @ $short_sha"
+  log_cauto "Clean Re-Clone & Build @ $short_sha (previous built: ${prev_sha:0:7})"
   echo "=========================================="
 
   # Clear previous clone completely
   rm -rf "$REPO_DIR"
   log_cauto "Cloning $REPO_URL (branch: $BRANCH)..."
-  git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$REPO_DIR"
+  git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$REPO_DIR" 2>&1 | tee -a "$LOG_FILE"
 
-  local cloned_sha
+  local cloned_sha commit_subject
   cloned_sha="$(git -C "$REPO_DIR" rev-parse HEAD)"
   short_sha="${cloned_sha:0:7}"
+  commit_subject="$(git -C "$REPO_DIR" show -s --format='%s' HEAD 2>/dev/null || echo '')"
+  log_cauto "Checked out commit $short_sha ($commit_subject)"
 
   chmod +x "$REPO_DIR/build.sh"
   local build_args=(--mode linux --package "$PACKAGE" --no-serve)
@@ -386,7 +408,7 @@ run_clean_build() {
   fi
 
   log_cauto "Running build.sh (${build_args[*]})..."
-  (cd "$REPO_DIR" && ./build.sh "${build_args[@]}")
+  (cd "$REPO_DIR" && ./build.sh "${build_args[@]}") 2>&1 | tee -a "$LOG_FILE"
 
   local out_dir pkg_label
   if [[ "$PACKAGE" == "standalone" ]]; then
@@ -405,7 +427,8 @@ run_clean_build() {
     --package-label "$pkg_label" \
     --branch "$BRANCH" \
     --commit "$short_sha" \
-    --prepare-only
+    --log-file "$LOG_FILE" \
+    --prepare-only 2>&1 | tee -a "$LOG_FILE"
 
   printf '%s\n' "$cloned_sha" > "$STATE_FILE"
   log_cauto "Release updated cleanly for commit $short_sha."

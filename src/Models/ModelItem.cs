@@ -25,6 +25,8 @@ namespace LlmodelBox.Models
         public string WebUrl { get; set; } = string.Empty;
         public string LocalLogoPath { get; set; } = string.Empty;
         public bool IsCustom { get; set; } = false;
+
+        [JsonIgnore]
         public string CustomApiKey { get; set; } = string.Empty;
 
         // UI & Visibility Binding Helpers (Prevents icon & image double overlay)
